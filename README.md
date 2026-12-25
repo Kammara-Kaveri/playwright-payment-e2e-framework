@@ -215,7 +215,11 @@ History filter by UPI -> only 2 rows, pay and refund, card row must not leak
 Download statement -> CSV contains only filtered UPI rows
 DB proof -> UPI, Card, and Refund records all correct
 ```
+## DEMO WEBSITE: 
+![alt text](website.png)
 
+## ALLURE REPORT:
+![alt text](allure_report.png)
 ---
 
 ## 6. Tech Stack
