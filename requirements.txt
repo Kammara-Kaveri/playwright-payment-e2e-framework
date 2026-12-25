@@ -1,0 +1,23 @@
+# Core browser automation library
+playwright==1.42.0
+
+# Test runner framework
+pytest==8.1.1
+
+# Playwright integration plugin for Pytest
+pytest-playwright==0.4.4
+
+# HTML reporting plugin for Pytest
+pytest-html==4.1.1
+
+# Allure reporting integration for professional test metrics
+allure-pytest==2.13.5
+
+# HTTP request library for API handling/testing
+requests==2.31.0
+
+# Web framework for Flask payment server
+Flask==3.1.3
+
+# CORS support for Flask server, allows UI to call API
+flask-cors==6.0.5
