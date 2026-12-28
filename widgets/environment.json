@@ -1,0 +1,1 @@
+[{"values":["Chromium"],"name":"Browser"},{"values":["http://127.0.0.1:5000"],"name":"Base.URL"},{"values":["3.11.18"],"name":"Python.Version"},{"values":["Linux 6.8.0-1077-azure"],"name":"Operating.System"},{"values":["Pytest + Playwright"],"name":"Framework"},{"values":["SQLite"],"name":"Database"}]

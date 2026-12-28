@@ -1,0 +1,5 @@
+Payment Successful 🎉
+Txn: TXN_BUG_02
+UPI: rajesh.sharma@oksbi
+Amount: ₹1000
+Balance: ₹9000
