@@ -5,17 +5,19 @@ venv/
 .venv/
 env/
 
-# Test reports
+# Test reports and artifacts
 report.html
 allure-results/
 allure-report/
 .pytest_cache/
+test-artifacts/
+test-results/
+playwright-report/
 
 # Database and generated files
 *.db
 exports/
 downloads/
-test-results/
 
 # IDE and OS
 .vscode/

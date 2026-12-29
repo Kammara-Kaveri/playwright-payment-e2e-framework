@@ -1,30 +1,36 @@
 import os
-import pytest
-import sqlite3
 import sys
-import subprocess, time, socket, signal, json, platform
-from playwright.sync_api import Page
+import json
+import time
+import socket
+import sqlite3
+import platform
+import subprocess
+from pathlib import Path
+from urllib.parse import urlparse
+
+import pytest
+import allure
+from playwright.sync_api import Page, Browser, BrowserContext
+
 from pages.payment_page import PaymentPage
-
-# FIX: db folder is at project root, not in tests/
-# tests/conftest.py -> .. = project root -> ../db
-PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-DB_DIR = os.path.join(PROJECT_ROOT, 'db')
-API_DIR = os.path.join(PROJECT_ROOT, 'api')
-for p in [PROJECT_ROOT, DB_DIR, API_DIR]:
-    if p not in sys.path:
-        sys.path.insert(0, p)
-
 from database import init_db, DB_PATH
 
-def wait_for_server(host="127.0.0.1", port=5000, timeout=10):
-    """Wait until Flask server is responding on port 5000."""
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:5000")
+ARTIFACTS_DIR = PROJECT_ROOT / "test-artifacts"
+
+def wait_for_server(timeout: int = 10) -> bool:
+    """Wait until Flask server is responding on BASE_URL host and port."""
+    parsed = urlparse(BASE_URL)
+    host = parsed.hostname or "127.0.0.1"
+    port = parsed.port or 5000
     start = time.time()
     while time.time() - start < timeout:
         try:
             with socket.create_connection((host, port), timeout=1):
                 return True
-        except Exception:
+        except OSError:
             time.sleep(0.5)
     return False
 
@@ -40,11 +46,11 @@ def start_flask_server():
         return
     print("\n[INFO] Auto-starting Flask API...")
     proc = subprocess.Popen(
-        [sys.executable, os.path.join(PROJECT_ROOT, "api", "payment_api.py")],
+        [sys.executable, str(PROJECT_ROOT / "api" / "payment_api.py")],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
     assert wait_for_server(), "Flask failed to start!"
-    print("[INFO] Flask started on http://127.0.0.1:5000")
+    print(f"[INFO] Flask started on {BASE_URL}")
     yield
     # Kill full process tree on Windows, not only parent.
     # Flask child process can survive and block port 5000 as ghost PID.
@@ -55,7 +61,7 @@ def start_flask_server():
         proc.terminate()
     try:
         proc.wait(timeout=5)
-    except Exception:
+    except subprocess.TimeoutExpired:
         proc.kill()
     print("\n[INFO] Flask stopped")
 
@@ -64,20 +70,18 @@ def setup_database():
     """Initialize DB and audit_logs table once per test session."""
     print("\n[INFO] Initializing Test Database Session...")
     init_db()
-    conn = sqlite3.connect(DB_PATH)
-    cursor = conn.cursor()
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS audit_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            txn_id TEXT,
-            method TEXT,
-            amount REAL,
-            status TEXT,
-            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
-    conn.commit()
-    conn.close()
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS audit_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                txn_id TEXT,
+                method TEXT,
+                amount REAL,
+                status TEXT,
+                timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        conn.commit()
     yield
     print("\n[INFO] Test session completed. Closing database audit hooks.")
 
@@ -89,37 +93,68 @@ def allure_report_metadata():
     so these files must be created fresh every session.
     Categories only show failed/broken tests. Empty when all pass is correct.
     """
-    results_dir = os.path.join(PROJECT_ROOT, "allure-results")
-    os.makedirs(results_dir, exist_ok=True)
+    results_dir = PROJECT_ROOT / "allure-results"
+    results_dir.mkdir(parents=True, exist_ok=True)
 
     categories = [
-        {
-            "name": "Product defects",
-            "matchedStatuses": ["failed"]
-        },
-        {
-            "name": "Test defects",
-            "matchedStatuses": ["broken"]
-        }
+        {"name": "Product defects", "matchedStatuses": ["failed"]},
+        {"name": "Test defects", "matchedStatuses": ["broken"]},
     ]
-    with open(os.path.join(results_dir, "categories.json"), "w") as f:
-        json.dump(categories, f, indent=2)
+    (results_dir / "categories.json").write_text(json.dumps(categories, indent=2))
 
-    with open(os.path.join(results_dir, "environment.properties"), "w") as f:
-        f.write("Browser=Chromium\n")
-        f.write("Base.URL=http://127.0.0.1:5000\n")
-        f.write(f"Python.Version={platform.python_version()}\n")
-        f.write(f"Operating.System={platform.system()} {platform.release()}\n")
-        f.write("Framework=Pytest + Playwright\n")
-        f.write("Database=SQLite\n")
+    (results_dir / "environment.properties").write_text(
+        "Browser=Chromium\n"
+        f"Base.URL={BASE_URL}\n"
+        f"Python.Version={platform.python_version()}\n"
+        f"Operating.System={platform.system()} {platform.release()}\n"
+        "Framework=Pytest + Playwright\n"
+        "Database=SQLite\n"
+    )
     yield
 
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Store test result on item so page fixture can capture artifacts on failure."""
+    outcome = yield
+    report = outcome.get_result()
+    setattr(item, f"rep_{report.when}", report)
+
 @pytest.fixture
-def page(browser):
-    """Open payment page before each test, close after test."""
-    pg = browser.new_page()
-    pg.goto("http://127.0.0.1:5000")
+def browser_context(browser: Browser) -> BrowserContext:
+    """Isolated browser context per test with fixed viewport."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    yield ctx
+    ctx.close()
+
+@pytest.fixture
+def page(browser_context: BrowserContext, request) -> Page:
+    """Open payment page before each test, capture screenshot and trace on failure."""
+    browser_context.tracing.start(screenshots=True, snapshots=True, sources=True)
+    pg = browser_context.new_page()
+    pg.goto(BASE_URL, wait_until="domcontentloaded")
     yield pg
+
+    test_failed = getattr(request.node, "rep_call", None) and request.node.rep_call.failed
+    test_name = request.node.name
+
+    if test_failed:
+        screenshot_dir = ARTIFACTS_DIR / "screenshots"
+        trace_dir = ARTIFACTS_DIR / "traces"
+        screenshot_dir.mkdir(parents=True, exist_ok=True)
+        trace_dir.mkdir(parents=True, exist_ok=True)
+
+        screenshot_path = screenshot_dir / f"{test_name}.png"
+        pg.screenshot(path=str(screenshot_path), full_page=True)
+        allure.attach.file(str(screenshot_path), name="Failure Screenshot",
+                           attachment_type=allure.attachment_type.PNG)
+
+        trace_path = trace_dir / f"{test_name}.zip"
+        browser_context.tracing.stop(path=str(trace_path))
+        allure.attach.file(str(trace_path), name="Playwright Trace",
+                           attachment_type=allure.attachment_type.ZIP)
+    else:
+        browser_context.tracing.stop()
+
     pg.close()
 
 @pytest.fixture
@@ -149,7 +184,7 @@ def pytest_collection_modifyitems(items):
     ]
 
     def get_order(item):
-        file_name = os.path.basename(str(item.fspath))
+        file_name = item.path.name
         if file_name in file_order:
             return file_order.index(file_name)
         return len(file_order)

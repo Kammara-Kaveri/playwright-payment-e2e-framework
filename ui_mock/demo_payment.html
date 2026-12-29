@@ -7,6 +7,8 @@
         body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}
         .card{background:white;padding:35px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.1);width:820px;max-width:95vw}
         h2{text-align:center;color:#1e293b}
+        .header{display:flex;align-items:center;justify-content:center;gap:10px}
+        .logo{background:#2563eb;border-radius:8px}
         .tabs{display:flex;gap:10px;margin-bottom:20px}
         .tab{flex:1;padding:10px;text-align:center;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;font-weight:600}
         .tab.active{background:#2563eb;color:white;border-color:#2563eb}
@@ -17,6 +19,8 @@
         #tab-main-history.active{background:#0f766e !important;border-color:#0f766e !important}
         .form-group{margin-bottom:18px}
         label{display:flex;justify-content:space-between;margin-bottom:6px;color:#475569;font-size:13px;font-weight:600}
+        .label-row{display:flex;justify-content:space-between;margin-bottom:6px}
+        .label-row label{margin-bottom:0}
         .counter{font-size:11px;color:#94a3b8;font-weight:normal}
         input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;background:#f8fafc}
         /* ADDED Step3: dropdown style same as input */
@@ -44,68 +48,89 @@
 </head>
 <body>
 <div class="card">
-    <h2>Secure Checkout</h2>
+        <div class="header">
+            <img id="logo" class="logo" alt="Secure Payment Logo" width="36" height="36">
+            <h2 title="Secure Checkout">Secure Checkout</h2>
+        </div>
+        <script>
+            const logoCanvas = document.createElement('canvas');
+            logoCanvas.width = 72;
+            logoCanvas.height = 72;
+            const logoCtx = logoCanvas.getContext('2d');
+            logoCtx.fillStyle = '#2563eb';
+            logoCtx.fillRect(0, 0, 72, 72);
+            logoCtx.strokeStyle = 'white';
+            logoCtx.lineWidth = 7;
+            logoCtx.lineCap = 'round';
+            logoCtx.lineJoin = 'round';
+            logoCtx.beginPath();
+            logoCtx.moveTo(20, 38);
+            logoCtx.lineTo(32, 50);
+            logoCtx.lineTo(54, 24);
+            logoCtx.stroke();
+            document.getElementById('logo').src = logoCanvas.toDataURL();
+        </script>
 
     <!-- TOP LEVEL - Pay / Refund / History -->
-    <div class="tabs main-tabs">
-        <div id="tab-main-pay" class="tab active" onclick="showMainTab('pay', this)">💳 Pay</div>
-        <div id="tab-main-refund" class="tab" onclick="showMainTab('refund', this)">↩️ Refund</div>
-        <div id="tab-main-history" class="tab" onclick="showMainTab('history', this)">📜 History</div>
+    <div class="tabs main-tabs" role="tablist" aria-label="Main tabs">
+        <div id="tab-main-pay" class="tab active" role="tab" aria-label="Pay" data-testid="tab-main-pay" onclick="showMainTab('pay', this)">💳 Pay</div>
+        <div id="tab-main-refund" class="tab" role="tab" aria-label="Refund" data-testid="tab-main-refund" onclick="showMainTab('refund', this)">↩️ Refund</div>
+        <div id="tab-main-history" class="tab" role="tab" aria-label="History" data-testid="tab-main-history" onclick="showMainTab('history', this)">📜 History</div>
     </div>
 
-    <!-- YOUR ORIGINAL PAY SECTION - WRAPPED, NOT CHANGED -->
-    <div id="pay-section">
-    <div class="tabs">
-        <div id="tab-upi" class="tab active" onclick="switchTab('upi', this)">UPI</div>
-        <div id="tab-card" class="tab" onclick="switchTab('card', this)">Card</div>
+    
+    <div id="pay-section" data-testid="pay-section">
+    <div class="tabs" role="tablist" aria-label="Payment method tabs">
+        <div id="tab-upi" class="tab active" role="tab" aria-label="UPI" data-testid="tab-upi" onclick="switchTab('upi', this)">UPI</div>
+        <div id="tab-card" class="tab" role="tab" aria-label="Card" data-testid="tab-card" onclick="switchTab('card', this)">Card</div>
     </div>
 
-    <form id="upi-form">
-        <div class="form-group"><label>UPI ID</label><input id="upi-id" value="test@oksbi" required></div>
-        <div class="form-group"><label>Amount INR</label><input id="amount-upi" value="500" required></div>
+    <form id="upi-form" data-testid="upi-form">
+        <div class="form-group"><label for="upi-id">UPI ID</label><input id="upi-id" value="test@oksbi" required></div>
+        <div class="form-group"><label for="amount-upi">UPI Amount INR</label><input id="amount-upi" value="500" required></div>
         <button id="pay-upi" type="submit">Pay Now</button>
     </form>
 
-    <form id="card-form" class="hidden">
+    <form id="card-form" class="hidden" data-testid="card-form">
         <div class="form-group">
-            <label>Card Number <span id="card-counter" class="counter">0/16 digits</span></label>
-            <input id="card-num" placeholder="4111111111111111" maxlength="16" oninput="updateCardCounter(this)" required>
+            <div class="label-row"><label for="card-num">Card Number</label><span id="card-counter" class="counter" data-testid="card-counter">0/16 digits</span></div>
+            <input id="card-num" maxlength="16" oninput="updateCardCounter(this)" required>
         </div>
-        <div class="form-group"><label>Expiry MM/YY</label><input id="expiry" placeholder="12/30" maxlength="5" required></div>
-        <div class="form-group"><label>CVV <span class="counter">3 digits</span></label><input id="cvv" placeholder="123" maxlength="3" required></div>
-        <div class="form-group"><label>Amount INR</label><input id="amount-card" value="500" data-original="500" required></div>
+        <div class="form-group"><label for="expiry">Expiry MM/YY</label><input id="expiry" maxlength="5" required></div>
+        <div class="form-group"><div class="label-row"><label for="cvv">CVV</label><span class="counter">3 digits</span></div><input id="cvv" maxlength="3" required></div>
+        <div class="form-group"><label for="amount-card">Card Amount INR</label><input id="amount-card" value="500" data-original="500" required></div>
         <button id="pay-card" type="submit">Pay ₹500</button>
     </form>
 
-    <div id="status"></div>
+    <div id="status" data-testid="status-message" role="status" aria-live="polite"></div>
     <button id="reset" class="hidden" onclick="resetForm()" style="margin-top:15px;background:#475569">New Payment</button>
     </div><!-- end pay-section -->
 
     <!-- REFUND SECTION - Hidden by default -->
-    <div id="refund-section" class="hidden">
-        <div class="form-group"><label>Transaction ID</label><input id="refund-txn-id" placeholder="Paste TXN_... from success message"></div>
+    <div id="refund-section" class="hidden" data-testid="refund-section">
+        <div class="form-group"><label for="refund-txn-id">Transaction ID</label><input id="refund-txn-id" placeholder="Paste TXN_... from success message"></div>
         <div class="form-group"><label style="font-weight:normal;color:#94a3b8;font-size:12px;">Pay first, copy Txn ID, paste here to refund</label></div>
         <button id="refund-btn" type="button" onclick="doRefund()">Request Refund</button>
-        <div id="refund-status" style="margin-top:15px;padding:15px;border-radius:6px;display:none;font-size:14px;"></div>
+        <div id="refund-status" data-testid="refund-status" role="status" aria-live="polite" style="margin-top:15px;padding:15px;border-radius:6px;display:none;font-size:14px;"></div>
     </div>
 
     <!-- ADDED: HISTORY SECTION - Hidden by default -->
-    <div id="history-section" class="hidden">
-        <div class="form-group"><label>Transaction History</label><label style="font-weight:normal;color:#94a3b8;font-size:12px;">Latest 10 from DB via /transactions</label></div>
+    <div id="history-section" class="hidden" data-testid="history-section">
+        <h3>Transaction History</h3>
+        <div class="form-group"><label style="font-weight:normal;color:#94a3b8;font-size:12px;">Latest 10 from DB via /transactions</label></div>
         <!-- ADDED Step3: dropdown + balance box -->
-        <div class="form-group"><label>Filter by UPI / Card</label>
+        <div class="form-group"><label for="upi-filter">Filter by UPI / Card</label>
             <select id="upi-filter" onchange="loadHistory()"><option value="">All UPIs</option></select>
         </div>
-        <div id="upi-balance-box">Select a UPI to see its balance</div>
+        <div id="upi-balance-box" data-testid="upi-balance-box">Select a UPI to see its balance</div>
         <button id="refresh-history-btn" type="button" onclick="loadUpis();loadHistory()" style="background:#0f766e">Refresh History</button>
         <!-- ADDED: Bulk export button -->
         <button id="export-statement-btn" type="button" onclick="downloadStatement()" style="background:#1e40af;margin-top:10px">Download Bank Statement</button>
-        <div id="history-table" style="margin-top:15px;"></div>
-        <div id="history-status" style="margin-top:10px;font-size:12px;color:#64748b;"></div>
+        <div id="history-table" data-testid="history-table" style="margin-top:15px;"></div>
+        <div id="history-status" data-testid="history-status" style="margin-top:10px;font-size:12px;color:#64748b;"></div>
     </div>
 
 </div>
-
 <script>
 let processing = false;
 
