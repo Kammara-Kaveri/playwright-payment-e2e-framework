@@ -1,3 +1,0 @@
-
-Paid TXN for refund sanity: TXN_3D11DFB315F1
-Refund Successful for TXN_3D11DFB315F1 - PASS

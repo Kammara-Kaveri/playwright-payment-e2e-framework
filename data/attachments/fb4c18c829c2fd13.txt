@@ -1,4 +1,0 @@
-
-Paid TXN for refund: TXN_E523A041F9D8
-Refund Successful for TXN_E523A041F9D8 - PASS
-Double refund blocked for TXN_E523A041F9D8 - PASS

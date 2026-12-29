@@ -1,0 +1,2 @@
+
+UI TXN == DB TXN TXN_60B60ADD183C, amount 2500, balance_after 7500 - PASS

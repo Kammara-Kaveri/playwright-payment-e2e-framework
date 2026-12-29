@@ -1,3 +1,0 @@
-
-Filter UPI: filter_961046@oksbi, Paid: TXN_CA73C257A008, Refund: TXN_8476B4C70580
-Filter + Balance Box + Balance After + Date + Amount UI/API/DB - PASS
