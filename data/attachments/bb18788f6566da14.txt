@@ -1,2 +1,0 @@
-
-History smoke PASS, filter selected: card:0934243721764949

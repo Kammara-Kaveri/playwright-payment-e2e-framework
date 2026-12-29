@@ -1,4 +1,0 @@
-
-Paid TXN for refund: TXN_7FE4972AB0C0
-Refund Successful for TXN_7FE4972AB0C0 - PASS
-Double refund blocked for TXN_7FE4972AB0C0 - PASS

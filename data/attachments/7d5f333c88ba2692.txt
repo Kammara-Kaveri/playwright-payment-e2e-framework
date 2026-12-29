@@ -1,4 +1,0 @@
-
-Export UPI: export_914445@oksbi, Paid: TXN_37175C9BF092
-Export Refund TXN: TXN_2B94C1F29593
-Bulk Export CSV == UI == API == DB, exports/ copy - PASS
