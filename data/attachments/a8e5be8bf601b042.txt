@@ -1,4 +1,0 @@
-
-Paid TXN for refund: TXN_8BEA92666E3D
-Refund Successful for TXN_8BEA92666E3D - PASS
-Double refund blocked for TXN_8BEA92666E3D - PASS

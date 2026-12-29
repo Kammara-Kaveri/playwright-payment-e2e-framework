@@ -1,17 +1,15 @@
 "DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
-"Card pay + refund history must match in UI, API and DB.","3644","test_transaction_history_card[chromium]","tests","2026-12-29","passed","2026-12-29","","test_transaction_history","",""
-"Alters the hidden amount attribute via script; expects interception with a tampering error.","163","test_amount_tampering_anomaly[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
-"Clicks the 'Pay' button rapidly twice; ensures button locking prevents duplicate transactions.","219","test_double_click_protection[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
 "
-    Nightmare 2: Payment succeeds in backend, but UI freezes or shows nothing.
-    Risk: User panics, thinks payment failed, clicks Pay again -> Double Charging.
-    Expected: If API says SUCCESS, UI MUST show Payment Successful with Txn ID.
-    Mock Network page.route() is used here to control API response.
-    DB is NOT checked here because mock bypasses backend. DB check is in Test 3.
-    ","1610","test_anomaly_2_success_must_show_in_ui[chromium]","tests","2026-12-29","passed","2026-12-29","","test_fintech_anomaly_matrix","",""
-"UPI pay + refund history must match in UI, API and DB.","4336","test_transaction_history_upi[chromium]","tests","2026-12-29","passed","2026-12-29","","test_transaction_history","",""
-"Malformed check for invalid UPI handles lacking authorized extensions.","100","test_negative_upi_validation[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
-"Regression E2E: Full refund lifecycle, double refund must be blocked.","249","test_refund_lifecycle_rules[chromium]","tests","2026-12-29","passed","2026-12-29","","test_refunds","",""
+    Nightmare 1: Wrong UPI format, but hacker bypasses UI and calls API directly.
+    Risk: Hacker can create forgery - fake SUCCESS without valid payment.
+    Expected: Backend must REJECT this, even without frontend validation.
+    DB should have FAILED record for audit, never SUCCESS.
+    Mock is NOT used here because mock bypasses backend and DB, test would always pass.
+    ","6","test_anomaly_1_wrong_upi_no_success_in_db[chromium]","tests","2026-12-29","passed","2026-12-29","","test_fintech_anomaly_matrix","",""
+"Verifies that transaction IDs and details properly render upon completion.","192","test_dashboard_success_state_integration[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
+"Clicks the 'Pay' button rapidly twice; ensures button locking prevents duplicate transactions.","185","test_double_click_protection[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
+"Regression E2E: Full refund lifecycle, double refund must be blocked.","243","test_refund_lifecycle_rules[chromium]","tests","2026-12-29","passed","2026-12-29","","test_refunds","",""
+"Mocks declined response via randomized high amount; verifies UI shows FAILED not SUCCESS.","249","test_declined_gateway_response_shows_failed[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
 "
     Dedicated E2E journey, nothing else:
     1. Pay through UPI in UI
@@ -22,58 +20,60 @@
     6. Verify all records reached DB correctly
     Unique UPI and unique card, start balance 10000 each.
     UPI: pay 500 = 9500, refund 500 = 10000. Card: pay 500 = 9500.
-    ","2725","test_complete_payment_journey[chromium]","tests","2026-12-29","passed","2026-12-29","","test_e2e_journey","",""
-"Card with randomized high amount (>10000) should decline.","195","test_declined_high_amount_card_flow[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
-"
-    Nightmare 3: UI shows green success screen, but DB has no record.
-    Risk: User refreshes page and money / history vanishes. No audit trail.
-    Expected: If UI claims SUCCESS, DB MUST have same Txn ID, amount, status.
-    Real API is used, NOT mock, because mock bypasses DB and would look like data loss.
-    Unique UPI every run, starting balance 10000, pay 2500, balance_after must be 7500.
-    ","1611","test_anomaly_3_ui_success_must_be_in_db[chromium]","tests","2026-12-29","passed","2026-12-29","","test_fintech_anomaly_matrix","",""
-"Verifies that transaction IDs and details properly render upon completion.","212","test_dashboard_success_state_integration[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
-"Enters fully randomized valid card credentials, future expiry, and CVV; expects success.","172","test_dynamic_card_happy_path[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
-"
-    Unique UPI pay + refund, select filter in History, download statement.
-    CSV must contain only this UPI, exactly 2 rows, matching UI, API and DB.
-    Unique UPI, start balance 10000, pay 500 = 9500, refund 500 = 10000.
-    ","2366","test_bulk_export_statement_filtered_upi[chromium]","tests","2026-12-29","passed","2026-12-29","","test_bulk_export","",""
+    ","2829","test_complete_payment_journey[chromium]","tests","2026-12-29","passed","2026-12-29","","test_e2e_journey","",""
+"Smoke: History tab opens, filter dropdown and balance box load.","2304","test_history_open_and_filter_smoke[chromium]","tests","2026-12-29","passed","2026-12-29","","test_transaction_history","",""
+"Card flow with randomized negative amount - tampering handling is Card only.","188","test_zero_amount_card_flow[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
 "
         Simulates network drop - API fails, UI must show Network error,
         not hang on Processing. DB must have no record because backend
         never received request. After network returns, retry must succeed.
-        ","257","test_gateway_timeout_and_network_drop[chromium]","tests","2026-12-29","passed","2026-12-29","TestNetworkResiliency","test_upi_timeout","",""
+        ","152","test_gateway_timeout_and_network_drop[chromium]","tests","2026-12-29","passed","2026-12-29","TestNetworkResiliency","test_upi_timeout","",""
+"Verifies cross-tab isolation, input clearing, and state synchronization upon resetting.","308","test_tab_switching_and_state_reset[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
 "
         Simulates slow bank - API takes 3 sec, UI should still handle it
         and finally show Payment Successful. DB must have SUCCESS record.
         Unique UPI, start balance 10000, pay 500, balance_after 9500.
-        ","3980","test_gateway_slow_response[chromium]","tests","2026-12-29","passed","2026-12-29","TestNetworkResiliency","test_upi_timeout","",""
+        ","3959","test_gateway_slow_response[chromium]","tests","2026-12-29","passed","2026-12-29","TestNetworkResiliency","test_upi_timeout","",""
+"Enters randomized zero / negative amounts; expects system to block with Invalid amount.","144","test_zero_or_negative_amount_blocked[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
+"Tests input sanitization against letters/symbols and enforces 16-digit limits.","179","test_card_number_digit_boundary_and_chars[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
+"Malformed check for invalid UPI handles lacking authorized extensions.","102","test_negative_upi_validation[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
 "
     One test for small History features together:
     Filter dropdown shows only selected UPI rows, balance box is correct,
     Balance After column sums correctly, Date column is before Amount and date only.
     Unique UPI, start balance 10000, pay 500 = 9500, refund 500 = 10000.
-    ","2346","test_history_filter_balance_and_date[chromium]","tests","2026-12-29","passed","2026-12-29","","test_transaction_history","",""
-"Verifies cross-tab isolation, input clearing, and state synchronization upon resetting.","276","test_tab_switching_and_state_reset[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
+    ","2390","test_history_filter_balance_and_date[chromium]","tests","2026-12-29","passed","2026-12-29","","test_transaction_history","",""
+"UPI pay + refund history must match in UI, API and DB.","3545","test_transaction_history_upi[chromium]","tests","2026-12-29","passed","2026-12-29","","test_transaction_history","",""
 "
     Nightmare 4: User opens payment page, enters nothing or reloads,
     but DB mysteriously creates a ghost record anyway.
     Risk: Inflated transaction counts and dirty financial reporting.
     Expected: No Pay click = No DB record. Total count should stay same.
     Ghost UPI that never paid must have no record in DB.
-    ","1034","test_anomaly_4_no_phantom_db_record[chromium]","tests","2026-12-29","passed","2026-12-29","","test_fintech_anomaly_matrix","",""
-"Verifies successful UPI transfer using a dynamically randomized authorized handle.","121","test_dynamic_upi_happy_path[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
-"Tests input sanitization against letters/symbols and enforces 16-digit limits.","181","test_card_number_digit_boundary_and_chars[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
-"Enters randomized zero / negative amounts; expects system to block with Invalid amount.","113","test_zero_or_negative_amount_blocked[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
-"Mocks declined response via randomized high amount; verifies UI shows FAILED not SUCCESS.","122","test_declined_gateway_response_shows_failed[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
-"Tests that a dynamically calculated past expiry date is caught and rejected.","187","test_card_expired_date_validation[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
-"Card flow with randomized negative amount - tampering handling is Card only.","174","test_zero_amount_card_flow[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
-"Sanity: Refund on a SUCCESS transaction should succeed.","210","test_refund_success[chromium]","tests","2026-12-29","passed","2026-12-29","","test_refunds","",""
+    ","1043","test_anomaly_4_no_phantom_db_record[chromium]","tests","2026-12-29","passed","2026-12-29","","test_fintech_anomaly_matrix","",""
+"Tests that a dynamically calculated past expiry date is caught and rejected.","179","test_card_expired_date_validation[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
 "
-    Nightmare 1: Wrong UPI format, but hacker bypasses UI and calls API directly.
-    Risk: Hacker can create forgery - fake SUCCESS without valid payment.
-    Expected: Backend must REJECT this, even without frontend validation.
-    DB should have FAILED record for audit, never SUCCESS.
-    Mock is NOT used here because mock bypasses backend and DB, test would always pass.
-    ","6","test_anomaly_1_wrong_upi_no_success_in_db[chromium]","tests","2026-12-29","passed","2026-12-29","","test_fintech_anomaly_matrix","",""
-"Smoke: History tab opens, filter dropdown and balance box load.","2291","test_history_open_and_filter_smoke[chromium]","tests","2026-12-29","passed","2026-12-29","","test_transaction_history","",""
+    Nightmare 3: UI shows green success screen, but DB has no record.
+    Risk: User refreshes page and money / history vanishes. No audit trail.
+    Expected: If UI claims SUCCESS, DB MUST have same Txn ID, amount, status.
+    Real API is used, NOT mock, because mock bypasses DB and would look like data loss.
+    Unique UPI every run, starting balance 10000, pay 2500, balance_after must be 7500.
+    ","1606","test_anomaly_3_ui_success_must_be_in_db[chromium]","tests","2026-12-29","passed","2026-12-29","","test_fintech_anomaly_matrix","",""
+"Enters fully randomized valid card credentials, future expiry, and CVV; expects success.","165","test_dynamic_card_happy_path[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
+"
+    Nightmare 2: Payment succeeds in backend, but UI freezes or shows nothing.
+    Risk: User panics, thinks payment failed, clicks Pay again -> Double Charging.
+    Expected: If API says SUCCESS, UI MUST show Payment Successful with Txn ID.
+    Mock Network page.route() is used here to control API response.
+    DB is NOT checked here because mock bypasses backend. DB check is in Test 3.
+    ","1591","test_anomaly_2_success_must_show_in_ui[chromium]","tests","2026-12-29","passed","2026-12-29","","test_fintech_anomaly_matrix","",""
+"Sanity: Refund on a SUCCESS transaction should succeed.","317","test_refund_success[chromium]","tests","2026-12-29","passed","2026-12-29","","test_refunds","",""
+"Verifies successful UPI transfer using a dynamically randomized authorized handle.","217","test_dynamic_upi_happy_path[chromium]","tests","2026-12-29","passed","2026-12-29","TestPaymentCoreFlows","test_payment_e2e","",""
+"
+    Unique UPI pay + refund, select filter in History, download statement.
+    CSV must contain only this UPI, exactly 2 rows, matching UI, API and DB.
+    Unique UPI, start balance 10000, pay 500 = 9500, refund 500 = 10000.
+    ","2393","test_bulk_export_statement_filtered_upi[chromium]","tests","2026-12-29","passed","2026-12-29","","test_bulk_export","",""
+"Card pay + refund history must match in UI, API and DB.","4443","test_transaction_history_card[chromium]","tests","2026-12-29","passed","2026-12-29","","test_transaction_history","",""
+"Card with randomized high amount (>10000) should decline.","204","test_declined_high_amount_card_flow[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""
+"Alters the hidden amount attribute via script; expects interception with a tampering error.","207","test_amount_tampering_anomaly[chromium]","tests","2026-12-29","passed","2026-12-29","TestFintechAnomalyMatrix","test_payment_e2e","",""

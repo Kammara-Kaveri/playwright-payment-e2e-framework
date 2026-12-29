@@ -1,3 +1,0 @@
-
-Paid TXN for refund sanity: TXN_C186B84976E3
-Refund Successful for TXN_C186B84976E3 - PASS
