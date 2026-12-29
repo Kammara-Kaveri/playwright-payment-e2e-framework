@@ -1,4 +1,0 @@
-
-Paid TXN for refund: TXN_DFC40DC6FF55
-Refund Successful for TXN_DFC40DC6FF55 - PASS
-Double refund blocked for TXN_DFC40DC6FF55 - PASS

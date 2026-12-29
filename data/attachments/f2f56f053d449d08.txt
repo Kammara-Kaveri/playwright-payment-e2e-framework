@@ -1,0 +1,11 @@
+
+E2E UPI Paid TXN: TXN_432663361346 for e2e_180348@oksbi
+E2E Card Paid TXN: TXN_95C549259B32 for card:8666807456385800
+E2E UPI Refund TXN: TXN_5ADEA821D5BB
+E2E History filter verified: SUCCESS 9500, REFUNDED 10000 - PASS
+E2E Export statement verified: CSV == History UI == API, exports/ copy - PASS
+E2E DB proof verified: UPI, Card, Refund all correct - PASS
+
+[INFO] Flask stopped
+
+[INFO] Test session completed. Closing database audit hooks.

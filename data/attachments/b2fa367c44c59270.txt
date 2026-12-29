@@ -1,3 +1,0 @@
-
-Paid TXN for refund sanity: TXN_EC165E6508B8
-Refund Successful for TXN_EC165E6508B8 - PASS
