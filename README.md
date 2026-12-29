@@ -31,6 +31,23 @@ all part of this project.
 - HTML report: self-contained `report.html`
 - Network mocking: `page.route()` to simulate gateway drop, slow bank,
   and silent success
+- Failure artifacts: screenshot and Playwright trace attached to Allure
+
+### Page Object Model
+- `pages/payment_page.py`: locators and page actions, assertions stay in tests
+- `pages/base_page.py`: common navigation, keyboard, hover, scroll,
+  expect helpers, and screenshot methods for all page objects
+- Locator strategy: role, label, placeholder, text, alt text, title,
+  and test id. CSS ID is used only for dynamic Pay buttons
+- Locator chaining: section to form to input, and history table to
+  row filtered by TXN ID to cell inside that row
+- Keyboard actions: `press_sequentially()` for card counter input
+  events, Enter key form submission
+- Download handling: `expect_download()`, `save_as()`, and
+  `suggested_filename` verification
+- Async waiting: `wait_for_function()` for final status, history load,
+  and dropdown option load. Playwright `expect()` with auto-retry is
+  used for UI verification in tests
 
 ### SDET Practices
 - Built the application under test: HTML UI in `ui_mock/demo_payment.html`
@@ -74,7 +91,6 @@ CSV columns:
 ```text
 playwright-payment-e2e-framework/
     .github/workflows/        GitHub Actions CI workflow
-    ai_agent/                 AI agent related work
     api/
         payment_api.py        Flask API server
     db/
@@ -82,9 +98,13 @@ playwright-payment-e2e-framework/
         schema.sql            Database schema
         view_db.py            Utility to view DB records
         payments.db           Generated DB, ignored by Git
-    pages/                    Page Object classes
+    docs/
+        screenshots/          README showcase screenshots
+    pages/
+        base_page.py          Common page helpers
+        payment_page.py       Payment page locators and actions
     tests/
-        conftest.py           Pytest fixtures, browser/page setup
+        conftest.py           Fixtures, Flask/DB setup, failure artifacts
         test_payment_e2e.py           13 tests
         test_fintech_anomaly_matrix.py 4 tests
         test_refunds.py               2 tests
@@ -95,6 +115,8 @@ playwright-payment-e2e-framework/
     ui_mock/
         demo_payment.html     Payment gateway UI
     exports/                  Generated CSV statements, ignored by Git
+    downloads/                Downloaded statements in tests, ignored by Git
+    test-artifacts/           Failure screenshots/traces, ignored by Git
     allure-results/           Generated Allure results, ignored by Git
     report.html               Generated HTML report, ignored by Git
     .gitignore
@@ -127,8 +149,6 @@ playwright-payment-e2e-framework/
 ---
 
 ## 5. Workflow / Test Flow
-
-Yes, flow below is checked against actual tests, not generic.
 
 ### Overall Flow
 ```text
@@ -215,11 +235,13 @@ History filter by UPI -> only 2 rows, pay and refund, card row must not leak
 Download statement -> CSV contains only filtered UPI rows
 DB proof -> UPI, Card, and Refund records all correct
 ```
-## DEMO WEBSITE: 
-![alt text](website.png)
 
-## ALLURE REPORT:
-![alt text](allure_report.png)
+### Demo Website
+![Payment Gateway UI](docs/screenshots/payment-ui.png)
+
+### Allure Report
+![Allure Report Dashboard](docs/screenshots/allure-report.png)
+
 ---
 
 ## 6. Tech Stack
@@ -252,20 +274,17 @@ pip install -r requirements.txt
 playwright install chromium
 ```
 
-### Step 3: Start Flask server in Terminal 1
+### Step 3: Run tests
+Flask server is auto-started by `tests/conftest.py` if not already running,
+and stopped after the session. Manual start is optional, only for viewing
+the UI in a browser:
 ```powershell
 python api/payment_api.py
+# UI at http://127.0.0.1:5000
 ```
-Server runs at:
-```text
-http://127.0.0.1:5000
-```
-Keep this terminal running. Tests use Flask server URL, not `file://`,
-because `file://` cannot call payment APIs.
 
-### Step 4: Run tests in Terminal 2
+Run full suite:
 ```powershell
-venv\Scripts\activate
 pytest
 ```
 
@@ -310,6 +329,8 @@ pytest tests/test_e2e_journey.py
 
 Markers are registered in `pytest.ini` with `--strict-markers`,
 so a wrong marker name fails fast instead of being silently ignored.
+Import paths for `pages`, `db`, and `api` are configured with
+`pythonpath` in `pytest.ini`, no sys.path manipulation in conftest.
 
 ---
 
@@ -336,6 +357,15 @@ Allure structure used in every test file:
 - Steps: numbered steps 1, 2, 3 for clear failure point
 - Attachments: DB JSON proof and API response where applicable
 
+### Failure Artifacts
+On test failure, `tests/conftest.py` captures a full-page screenshot
+and a Playwright trace, attaches both to Allure, and saves them locally
+in `test-artifacts/`, which is ignored by Git.
+Open a trace with:
+```powershell
+playwright show-trace test-artifacts/traces/<test_name>.zip
+```
+
 ---
 
 ## 10. Database Verification Approach
@@ -348,10 +378,9 @@ Allure structure used in every test file:
 
 For a clean final run:
 ```powershell
-# Stop Flask server first, delete generated DB, restart server, run full suite
+# Stop Flask server first, delete generated DB, run full suite
+# conftest auto-starts Flask and initializes DB
 Remove-Item db\payments.db
-python api/payment_api.py
-# In another terminal
 pytest
 ```
 
@@ -361,10 +390,11 @@ pytest
 
 `.gitignore` excludes generated and local files:
 - `venv/`, `__pycache__/`, `.pytest_cache/`
-- `*.db`, `exports/`
-- `report.html`, `allure-results/`, `allure-report/`
+- `*.db`, `exports/`, `downloads/`
+- `report.html`, `allure-results/`, `allure-report/`, `test-artifacts/`
 
-Only source code, tests, configuration, and documentation are uploaded.
+Only source code, tests, configuration, documentation, and selected
+showcase screenshots in `docs/screenshots/` are uploaded.
 
 ---
 
@@ -374,10 +404,9 @@ Only source code, tests, configuration, and documentation are uploaded.
   Enhancement is to allow desired refund amount, example pay Rs.500 and
   refund Rs.200, with balance_after and remaining refundable amount
   verified in UI, API, History, Export, and DB.
-- GitHub Actions CI workflow to run suite on every push
-- AI agent integration from `ai_agent/` folder
 - Parametrized test data for more UPI handles and card types
 - Cross-browser execution: Chromium, Firefox, WebKit
+- API verification using Playwright APIRequestContext in addition to requests
 
 ---
 
