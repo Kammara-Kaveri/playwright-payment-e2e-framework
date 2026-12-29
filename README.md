@@ -88,7 +88,7 @@ CSV columns:
 
 ## 3. Project Structure
 
-```text
+---
 playwright-payment-e2e-framework/
     .github/workflows/        GitHub Actions CI workflow
     api/
@@ -123,7 +123,8 @@ playwright-payment-e2e-framework/
     pytest.ini
     requirements.txt
     README.md
-```
+
+---
 
 ---
 
@@ -151,7 +152,7 @@ playwright-payment-e2e-framework/
 ## 5. Workflow / Test Flow
 
 ### Overall Flow
-```text
+---
 User Action in UI
         |
         v
@@ -166,20 +167,20 @@ Test Verification
   API response status, amount, original_txn_id
   DB record status, amount, balance_after
   CSV rows and filename, for export tests
-```
+---
 
 ### Payment Workflow
-```text
+---
 Open payment page -> Enter UPI/Card details and amount -> Click Pay
 -> UI validation first: invalid UPI/card, expired card, invalid amount
 -> API validation again on server, frontend bypass must not create SUCCESS
 -> If valid and balance sufficient: SUCCESS, Txn ID shown, DB record created
 -> If amount above Rs.10000: Insufficient funds, no Payment Successful
 -> Balance check: start 10000, pay 500, balance_after 9500 in DB
-```
+---
 
 ### Refund Workflow
-```text
+---
 Pay successfully -> Copy Txn ID -> Go to Refund tab -> Enter Txn ID
 -> Click Refund -> Refund Successful with new Refund Txn ID
 -> Original payment row stays SUCCESS in History and DB
@@ -187,12 +188,12 @@ Pay successfully -> Copy Txn ID -> Go to Refund tab -> Enter Txn ID
 -> Refund row stores original_txn_id linking back to payment row
 -> Balance check: refund 500, balance_after back to 10000
 -> Refund same Txn ID again -> Refund Failed, double refund blocked
-```
+---
 Current refund behaviour: full amount paid for that Txn ID is refunded.
 Partial refund is listed under Enhancements.
 
 ### Transaction History Workflow
-```text
+---
 Pay and/or refund -> Go to History tab -> Refresh history
 -> History table loads from API /transactions
 -> Select UPI/Card in filter dropdown
@@ -200,10 +201,10 @@ Pay and/or refund -> Go to History tab -> Refresh history
 -> Balance box shows selected UPI and final balance
 -> Each row verified: Txn ID, UPI/Card, Date, Amount, Status, Balance After
 -> Same Txn ID verified in API response and direct DB query
-```
+---
 
 ### Bank Statement Export Workflow
-```text
+---
 Pay + refund with unique UPI -> Go to History -> Filter by that UPI
 -> Verify UI shows exactly 2 rows, pay and refund
 -> Click Download Bank Statement
@@ -213,10 +214,10 @@ Pay + refund with unique UPI -> Go to History -> Filter by that UPI
 -> API /export for same UPI must contain same Txn IDs
 -> Server copy must exist in exports/ folder
 -> DB proof for pay SUCCESS 9500 and refund REFUNDED 10000
-```
+---
 
 ### Network / Timeout Workflow
-```text
+---
 Network drop: mock abort /process-payment -> Pay -> UI shows Network error
 -> Pay button re-enabled -> DB must have no record, backend never got request
 -> Remove mock, retry same payment -> SUCCESS, DB record created
@@ -224,17 +225,17 @@ Network drop: mock abort /process-payment -> Pay -> UI shows Network error
 Slow gateway: mock delay /process-payment by 3 seconds -> Pay
 -> UI waits, finally shows Payment Successful
 -> DB record must match UI Txn ID, amount, balance_after
-```
+---
 
 ### End-to-End Journey Workflow
-```text
+---
 Pay Rs.500 via UPI -> SUCCESS, balance_after 9500
 Pay Rs.500 via Card -> SUCCESS, balance_after 9500
 Refund UPI payment -> REFUNDED, balance_after 10000
 History filter by UPI -> only 2 rows, pay and refund, card row must not leak
 Download statement -> CSV contains only filtered UPI rows
 DB proof -> UPI, Card, and Refund records all correct
-```
+---
 
 ### Demo Website
 ![Payment Gateway UI](docs/screenshots/payment-ui.png)
@@ -361,6 +362,7 @@ Allure structure used in every test file:
 On test failure, `tests/conftest.py` captures a full-page screenshot
 and a Playwright trace, attaches both to Allure, and saves them locally
 in `test-artifacts/`, which is ignored by Git.
+
 Open a trace with:
 ```powershell
 playwright show-trace test-artifacts/traces/<test_name>.zip
