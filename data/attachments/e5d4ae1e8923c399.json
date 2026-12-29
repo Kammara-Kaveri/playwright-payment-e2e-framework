@@ -1,0 +1,9 @@
+{
+  "transaction_id": "TXN_B947A808F580",
+  "upi_id": "priya_592033@icici",
+  "amount": 2500.0,
+  "status": "SUCCESS",
+  "balance_after": 7500.0,
+  "original_txn_id": null,
+  "created_at": "2026-12-29 14:28:07"
+}

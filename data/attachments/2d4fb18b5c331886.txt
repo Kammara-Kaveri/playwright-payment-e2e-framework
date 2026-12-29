@@ -1,3 +1,0 @@
-
-Paid TXN for refund sanity: TXN_F1E66BBF854F
-Refund Successful for TXN_F1E66BBF854F - PASS
